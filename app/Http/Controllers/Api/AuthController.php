@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Auth;
+
+class AuthController extends Controller
+{
+    public function login(Request $request){
+
+       if( Auth::attempt(['email'=>$request->email , 'password'=>$request->password]))
+       {
+        $user=Auth::user();
+        $token = $user->createToken('token-name');
+
+         return response()->json(['token'=>$token->plainTextToken , 'User'=>$user]);
+
+       }else{
+        return response()->json(['message'=>'something wrong try again']);
+       }
+
+    }
+}
