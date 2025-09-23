@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ProductController;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,3 +21,12 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 Route::post('login',[AuthController::class,'login']);
+Route::post('logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
+    Route::prefix('products')->group(function () {
+        Route::get('/', [ProductController::class, 'index']);
+        Route::post('store', [ProductController::class, 'store']);
+        Route::post('update/{id}', [ProductController::class, 'update']);
+        Route::get('show/{id}', [ProductController::class, 'show']);
+        Route::post('delete/{id}', [ProductController::class, 'destroy']);
+         Route::post('search/{name}', [ProductController::class, 'search']);
+    });
