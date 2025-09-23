@@ -20,13 +20,22 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+
+Route::post('register',[AuthController::class,'register']);
 Route::post('login',[AuthController::class,'login']);
 Route::post('logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
-    Route::prefix('products')->group(function () {
-        Route::get('/', [ProductController::class, 'index']);
+
+
+Route::group(['prefix'=>'products', 'middleware'=>['auth:sanctum']],function(){
         Route::post('store', [ProductController::class, 'store']);
         Route::post('update/{id}', [ProductController::class, 'update']);
-        Route::get('show/{id}', [ProductController::class, 'show']);
         Route::post('delete/{id}', [ProductController::class, 'destroy']);
+    
+    });
+
+    
+Route::group(['prefix'=>'products'],function(){
+        Route::get('/', [ProductController::class, 'index']);
+        Route::get('show/{id}', [ProductController::class, 'show']);
          Route::post('search/{name}', [ProductController::class, 'search']);
     });

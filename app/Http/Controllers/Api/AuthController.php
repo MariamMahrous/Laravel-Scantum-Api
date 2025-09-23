@@ -3,11 +3,24 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\User;
+use App\Http\Requests\Api\UserRequest;
 use Auth;
 
 class AuthController extends Controller
 {
+
+
+
+  public function register(UserRequest $request){
+    
+    return $request;
+  }
+
+
+
+
+
     public function login(Request $request){
 
        if( Auth::attempt(['email'=>$request->email , 'password'=>$request->password]))
