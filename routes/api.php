@@ -23,17 +23,18 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::post('register',[AuthController::class,'register']);
 Route::post('login',[AuthController::class,'login']);
-Route::post('logout',[AuthController::class,'logout'])->middleware('auth:sanctum');
 
 
-Route::group(['prefix'=>'products', 'middleware'=>['auth:sanctum']],function(){
+
+Route::group(['middleware'=>['auth:sanctum']],function(){
+    Route::group(['prefix'=>'products'],function(){
         Route::post('store', [ProductController::class, 'store']);
         Route::post('update/{id}', [ProductController::class, 'update']);
         Route::post('delete/{id}', [ProductController::class, 'destroy']);
-    
+         });
+  Route::post('logout',[AuthController::class,'logout']);
     });
-
-    
+   
 Route::group(['prefix'=>'products'],function(){
         Route::get('/', [ProductController::class, 'index']);
         Route::get('show/{id}', [ProductController::class, 'show']);

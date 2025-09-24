@@ -2,10 +2,15 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Http\Requests\Api\UserRequest;
 use Auth;
+use App\Models\User;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\UserRequest;
+use App\Http\Requests\Api\LoginRequest;
+
+
+
+
 
 class AuthController extends Controller
 {
@@ -14,30 +19,71 @@ class AuthController extends Controller
 
   public function register(UserRequest $request){
     
-    return $request;
+   try{
+
+    $user=User::create([
+      'name'=>$request->name,
+      'email'=>$request->email,
+      'password'=>bcrypt($request->password)
+    ]);
+    $token =$user->createToken('userToken')->plainTextToken;
+    return response()->json([
+    'message'=> 'Saved Successfully',
+    'User'=>$user,
+    'Token'=>$token
+
+    ],201);
+
+
+   }catch(\Exception $e){
+    return response()->json([
+    'message'=>"An error occurred while Store  User",
+    'error'=>$e->getMessage()
+    ],500);
+    
+   }
   }
 
 
 
 
 
-    public function login(Request $request){
-
+    public function login(LoginRequest $request){
+try{
        if( Auth::attempt(['email'=>$request->email , 'password'=>$request->password]))
        {
         $user=Auth::user();
-        $token = $user->createToken('token-name');
+        $token =$user->createToken('userToken')->plainTextToken;
 
-         return response()->json(['token'=>$token->plainTextToken , 'User'=>$user]);
+       return response()->json([
+         'User'=>$user,
+         'Token'=>$token
 
-       }else{
-        return response()->json(['message'=>'something wrong try again']);
-       }
+           ],200);
+          }else {
+            
+            return response()->json([
+                'message' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+            ], 401);
+        }
+       }catch(\Exception $e){
+    return response()->json([
+    'message'=>"An error occurred while Login  User",
+    'error'=>$e->getMessage()
+    ],500);
 
-    }
-    public function logout(Request $request){
-      $request->user()->currentAccessToken()->delete();
-     return response()->json(['message'=>'Logout Success']);
+    }}
 
-    }
+    public function logout(){
+         try{
+        auth()->user()->tokens()->delete();
+     return response()->json(['message'=>'Logout Success'],200);
+             }catch(\Exception $e){
+     
+                return response()->json([
+         'message'=>"An error occurred while Logout  User",
+         'error'=>$e->getMessage()
+           ],500);
+             }
+     }
 }

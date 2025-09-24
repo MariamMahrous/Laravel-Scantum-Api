@@ -25,7 +25,7 @@ class UserRequest extends FormRequest
     {
         return [
             "name" =>"required",
-            "email" =>"required|email|exists:users,email",
+            "email" =>"required|email|unique:users,email,".$this->id,
             "password" =>"required",
         ];
     }
